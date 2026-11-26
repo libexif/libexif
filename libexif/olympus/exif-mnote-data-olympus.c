@@ -119,6 +119,7 @@ exif_mnote_data_olympus_save (ExifMnoteData *ne,
 		*buf = exif_mem_alloc (ne->mem, *buf_size);
 		if (!*buf) {
 			EXIF_LOG_NO_MEMORY(ne->log, "ExifMnoteDataOlympus", *buf_size);
+			*buf_size = 0;
 			return;
 		}
 
@@ -134,6 +135,7 @@ exif_mnote_data_olympus_save (ExifMnoteData *ne,
 		*buf = exif_mem_alloc (ne->mem, *buf_size);
 		if (!*buf) {
 			EXIF_LOG_NO_MEMORY(ne->log, "ExifMnoteDataOlympus", *buf_size);
+			*buf_size = 0;
 			return;
 		}
 
@@ -164,6 +166,7 @@ exif_mnote_data_olympus_save (ExifMnoteData *ne,
 		*buf = exif_mem_alloc (ne->mem, *buf_size);
 		if (!*buf) {
 			EXIF_LOG_NO_MEMORY(ne->log, "ExifMnoteDataOlympus", *buf_size);
+			*buf_size = 0;
 			return;
 		}
 
@@ -186,6 +189,7 @@ exif_mnote_data_olympus_save (ExifMnoteData *ne,
 		break;
 
 	default:
+		*buf_size = 0;
 		return;
 	}
 
