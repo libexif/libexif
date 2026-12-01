@@ -224,6 +224,8 @@ static void entry_null_test(void)
 	ExifEntry *e;
 	const char *v = NULL;
 	char buf[] = {0};
+	char val[1024];
+	unsigned int i, j;
 	ExifData *d;
 
 	e = exif_entry_new_mem(NULL);
@@ -270,6 +272,29 @@ static void entry_null_test(void)
 
 	(void) exif_entry_get_value(e, NULL, 0);
 	(void) exif_entry_get_value(e, NULL, 123);
+
+	/* An entry with a NULL data pointer but a non-zero component count
+	 * must not be dereferenced. Try it on every entry exif_data_fix
+	 * created, so that several tag-specific branches are covered.
+	 */
+	for (i = 0; i < EXIF_IFD_COUNT; i++) {
+		ExifContent *c = d->ifd[i];
+		for (j = 0; j < c->count; j++) {
+			unsigned char *saved;
+
+			e = c->entries[j];
+			if (!e->components)
+				continue;
+			saved = e->data;
+			e->data = NULL;
+			v = exif_entry_get_value(e, val, sizeof(val));
+			e->data = saved;
+			if (v != val || val[0] != '\0') {
+				fprintf(stderr, "Unexpected value in %s\n", "exif_entry_get_value");
+				exit(13);
+			}
+		}
+	}
 
 	exif_data_unref(d);
 }

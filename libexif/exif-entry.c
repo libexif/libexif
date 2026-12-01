@@ -900,6 +900,12 @@ exif_entry_get_value (ExifEntry *e, char *val, unsigned int maxlen)
 		return val;
 	}
 
+	/* The code below reads from e->data based on e->components, so an
+	 * entry that claims components but carries no data has nothing that
+	 * can be displayed. */
+	if (!e->data && e->components)
+		return val;
+
 	switch (e->tag) {
 	case EXIF_TAG_USER_COMMENT:
 
