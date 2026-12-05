@@ -140,6 +140,7 @@ exif_mnote_data_canon_save (ExifMnoteData *ne,
 	*buf = exif_mem_alloc (ne->mem, sizeof (char) * *buf_size);
 	if (!*buf) {
 		EXIF_LOG_NO_MEMORY(ne->log, "ExifMnoteCanon", *buf_size);
+		*buf_size = 0;
 		return;
 	}
 
