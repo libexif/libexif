@@ -11,4 +11,5 @@ srcdir="${srcdir:-.}"
 
 for fn in "${srcdir}"/testdata/*.jpg ; do
     ./test-mnote$EXEEXT "${fn}" >/dev/null
+    ./test-mnote-small-buffer$EXEEXT "${fn}"
 done
