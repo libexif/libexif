@@ -292,6 +292,9 @@ exif_data_save_data_entry (ExifData *data, ExifEntry *e,
 	/* we usually have only 64kb datablock, so add a safety bound to avoid overflows */
 	if (e->components > 65536) {
 		exif_log (data->priv->log, EXIF_LOG_CODE_CORRUPT_DATA, "ExifData", _("Overflow in components detected."));
+		/* The data is not saved. Store an empty entry rather than
+		 * leaving the count and offset fields uninitialized. */
+		memset (*d + 6 + offset + 4, 0, 8);
 		return;
 	}
 	s = exif_format_get_size (e->format) * e->components;
@@ -310,6 +313,7 @@ exif_data_save_data_entry (ExifData *data, ExifEntry *e,
 		t = exif_mem_realloc (data->priv->mem, *d, ts);
 		if (!t) {
 			EXIF_LOG_NO_MEMORY (data->priv->log, "ExifData", ts);
+			memset (*d + 6 + offset + 4, 0, 8);
 		  	return;
 		}
 		*d = t;
@@ -753,6 +757,8 @@ exif_data_save_data_content (ExifData *data, ExifContent *ifd,
 			if (!t) {
 				EXIF_LOG_NO_MEMORY (data->priv->log, "ExifData",
 						    ts);
+				/* Clear the length entry and the link to the next IFD */
+				memset (*d + 6 + offset + 12, 0, 12 + 4);
 			  	return;
 			}
 			*d = t;
