@@ -13,6 +13,7 @@ test-gps
 test-integers
 test-mem
 test-mnote
+test-mnote-small-buffer
 test-null
 test-sorted
 test-tagtable
