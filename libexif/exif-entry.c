@@ -366,6 +366,10 @@ exif_entry_fix (ExifEntry *e)
 				"Format has been set to 'undefined'."),
 				exif_format_get_name (e->format));
 			e->format = EXIF_FORMAT_UNDEFINED;
+
+			/* UNDEFINED has a size of one byte, so the
+			 * component count is the byte count. */
+			e->components = e->size;
 		}
 
 		/* Some packages like Canon ZoomBrowser EX 4.5 store
