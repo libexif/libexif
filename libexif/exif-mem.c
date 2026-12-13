@@ -23,6 +23,7 @@
 #include <libexif/exif-mem.h>
 
 #include <stdlib.h>
+#include <string.h>
 
 struct _ExifMem {
 	unsigned int ref_count;
@@ -63,6 +64,8 @@ exif_mem_new (ExifMemAllocFunc alloc_func, ExifMemReallocFunc realloc_func,
 	mem = alloc_func ? alloc_func (sizeof (ExifMem)) :
 		           realloc_func (NULL, sizeof (ExifMem));
 	if (!mem) return NULL;
+	if (!alloc_func)
+		memset (mem, 0, sizeof (ExifMem));
 	mem->ref_count = 1;
 
 	mem->alloc_func   = alloc_func;
@@ -100,10 +103,19 @@ exif_mem_free (ExifMem *mem, void *d)
 void *
 exif_mem_alloc (ExifMem *mem, ExifLong ds)
 {
+	void *d;
+
 	if (!mem) return NULL;
-	if (mem->alloc_func || mem->realloc_func)
-		return mem->alloc_func ? mem->alloc_func (ds) :
-					 mem->realloc_func (NULL, ds);
+	if (mem->alloc_func)
+		return mem->alloc_func (ds);
+	if (mem->realloc_func) {
+		/* The alloc contract is calloc-like zeroed memory, but
+		 * realloc does not zero, so do it here. */
+		d = mem->realloc_func (NULL, ds);
+		if (d)
+			memset (d, 0, (size_t) ds);
+		return d;
+	}
 	return NULL;
 }
 
