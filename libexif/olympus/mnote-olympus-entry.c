@@ -339,7 +339,8 @@ mnote_olympus_entry_get_value (MnoteOlympusEntry *entry, char *v, unsigned int m
 	case MNOTE_NIKON_TAG_SATURATION2:
 	case MNOTE_EPSON_TAG_SOFTWARE:
 		CF (entry->format, EXIF_FORMAT_ASCII, v, maxlen)
-		memcpy(v, entry->data, MIN (maxlen, entry->size));
+		if (entry->data)
+			memcpy(v, entry->data, MIN (maxlen, entry->size));
 		break;
 	case MNOTE_NIKON_TAG_TOTALPICTURES:
 	case MNOTE_EPSON_TAG_IMAGE_WIDTH:
@@ -666,7 +667,8 @@ mnote_olympus_entry_get_value (MnoteOlympusEntry *entry, char *v, unsigned int m
 		break;
 	case MNOTE_OLYMPUS_TAG_SERIALNUMBER2:
 		CF (entry->format, EXIF_FORMAT_ASCII, v, maxlen)
-		strncpy (v, (char *)entry->data, MIN (maxlen, entry->size));
+		if (entry->data)
+			strncpy (v, (char *)entry->data, MIN (maxlen, entry->size));
 		break;
 	case MNOTE_OLYMPUS_TAG_INFO:
 		CF (entry->format, EXIF_FORMAT_ASCII, v, maxlen)
@@ -786,7 +788,8 @@ mnote_olympus_entry_get_value (MnoteOlympusEntry *entry, char *v, unsigned int m
 	default:
 		switch (entry->format) {
 		case EXIF_FORMAT_ASCII:
-			strncpy (v, (char *)entry->data, MIN (maxlen, entry->size));
+			if (entry->data)
+				strncpy (v, (char *)entry->data, MIN (maxlen, entry->size));
 			break;
 		case EXIF_FORMAT_SHORT:
 			CC (entry->components, 1, v, maxlen)
