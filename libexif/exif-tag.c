@@ -1079,6 +1079,8 @@ exif_tag_get_title_in_ifd (ExifTag tag, ExifIfd ifd)
 		} else
 			return NULL; /* Recorded tag not found in the table */
 	}
+	if (!ExifTagTable[i].title)
+		return NULL; /* Recorded tag not found in the table */
 	(void) bindtextdomain (GETTEXT_PACKAGE, LOCALEDIR);
 	return _(ExifTagTable[i].title);
 }

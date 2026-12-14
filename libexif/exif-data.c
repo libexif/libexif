@@ -1327,6 +1327,8 @@ exif_data_option_get_name (ExifDataOption o)
 	for (i = 0; exif_data_option[i].name; i++)
 		if (exif_data_option[i].option == o) 
 			break;
+	if (!exif_data_option[i].name)
+		return NULL;
 	return _(exif_data_option[i].name);
 }
 
@@ -1338,6 +1340,8 @@ exif_data_option_get_description (ExifDataOption o)
 	for (i = 0; exif_data_option[i].description; i++)
 		if (exif_data_option[i].option == o) 
 			break;
+	if (!exif_data_option[i].description)
+		return NULL;
 	return _(exif_data_option[i].description);
 }
 
