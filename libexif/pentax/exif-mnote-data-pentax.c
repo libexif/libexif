@@ -267,6 +267,9 @@ exif_mnote_data_pentax_load (ExifMnoteData *en,
 		exif_log (en->log, EXIF_LOG_CODE_DEBUG, "ExifMnoteDataPentax",
 			"Parsing Pentax maker note v1...");
 		n->version = pentaxV1;
+		/* 00 1b is the number of entries in Motorola byte order, as
+		 * checked by exif_mnote_data_pentax_identify() */
+		n->order = EXIF_BYTE_ORDER_MOTOROLA;
 	}
 
 	/* Read the number of tags */
@@ -420,6 +423,16 @@ exif_mnote_data_pentax_set_byte_order (ExifMnoteData *d, ExifByteOrder o)
 	unsigned int i;
 
 	if (!n) return;
+
+	/*
+	 * A Pentax v1 MakerNote has no header and is only recognized by its
+	 * entry count of 0x001b in Motorola byte order, see
+	 * exif_mnote_data_pentax_identify(), and it is always loaded in
+	 * Motorola byte order. Keep it that way, so that a saved MakerNote
+	 * is recognized and loaded again.
+	 */
+	if ((n->version == pentaxV1) && n->count)
+		return;
 
 	o_orig = n->order;
 	n->order = o;
