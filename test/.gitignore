@@ -18,3 +18,4 @@ test-sorted
 test-tagtable
 test-tree
 test-value
+test-mnote-swap-save

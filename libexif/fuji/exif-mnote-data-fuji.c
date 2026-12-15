@@ -322,23 +322,16 @@ exif_mnote_data_fuji_get_description (ExifMnoteData *d, unsigned int i)
 }
 
 static void
-exif_mnote_data_fuji_set_byte_order (ExifMnoteData *d, ExifByteOrder o)
+exif_mnote_data_fuji_set_byte_order (ExifMnoteData *UNUSED(d),
+				     ExifByteOrder UNUSED(o))
 {
-	ExifByteOrder o_orig;
-	ExifMnoteDataFuji *n = (ExifMnoteDataFuji *) d;
-	unsigned int i;
-
-	if (!n) return;
-
-	o_orig = n->order;
-	n->order = o;
-	for (i = 0; i < n->count; i++) {
-		if (n->entries[i].components && (n->entries[i].size/n->entries[i].components < exif_format_get_size (n->entries[i].format)))
-			continue;
-		n->entries[i].order = o;
-		exif_array_set_byte_order (n->entries[i].format, n->entries[i].data,
-				n->entries[i].components, o_orig, o);
-	}
+	/*
+	 * A Fujifilm MakerNote is always stored in Intel byte order,
+	 * whatever the byte order of the surrounding EXIF data is, and
+	 * exif_mnote_data_fuji_load() always reads it that way. Keep the
+	 * entries in Intel byte order, so that a MakerNote saved after
+	 * exif_data_set_byte_order() can still be read back.
+	 */
 }
 
 static void
@@ -365,6 +358,7 @@ exif_mnote_data_fuji_new (ExifMem *mem)
 	if (!d) return NULL;
 
 	exif_mnote_data_construct (d, mem);
+	((ExifMnoteDataFuji *) d)->order = EXIF_BYTE_ORDER_INTEL;
 
 	/* Set up function pointers */
 	d->methods.free            = exif_mnote_data_fuji_free;

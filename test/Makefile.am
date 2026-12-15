@@ -45,6 +45,9 @@ check_PROGRAMS = test-mem test-mnote test-value test-integers test-parse test-pa
 
 LDADD = $(top_builddir)/libexif/libexif.la $(LTLIBINTL)
 
+# run from check-mnote.sh for every test image
+check_PROGRAMS += test-mnote-swap-save
+
 EXTRA_DIST = \
 	test-fuzzer-persistent.c \
 	parse-regression.sh \
