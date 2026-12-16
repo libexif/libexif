@@ -67,7 +67,7 @@ mnote_apple_tag_get_title(MnoteAppleTag t) {
     for (i = 0; i < sizeof (table) / sizeof (table[0]); i++) {
         if (table[i].tag == t) {
             if (!table[i].title)
-                NULL;
+                return NULL;
             return _(table[i].title);
         }
     }

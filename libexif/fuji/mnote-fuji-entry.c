@@ -271,7 +271,8 @@ mnote_fuji_entry_get_value (MnoteFujiEntry *entry,
 	default:
 		switch (entry->format) {
 		case EXIF_FORMAT_ASCII:
-		  strncpy (val, (char *)entry->data, MIN(maxlen, entry->size));
+		  if (entry->data)
+			strncpy (val, (char *)entry->data, MIN(maxlen, entry->size));
 		  break;
 		case EXIF_FORMAT_SHORT:
 		  vs = exif_get_short (entry->data, entry->order);

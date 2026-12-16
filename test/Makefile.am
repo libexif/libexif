@@ -34,14 +34,14 @@ endif
 #      here yet.
 
 TESTS = test-mem test-value test-integers test-parse test-parse-from-data test-tagtable test-sorted \
-	test-fuzzer test-null test-gps test-mnote-save test-save-entry parse-regression.sh swap-byte-order.sh \
+	test-fuzzer test-null test-gps test-mnote-save test-mnote-empty test-save-entry parse-regression.sh swap-byte-order.sh \
 	extract-parse.sh check-mnote.sh test-mnote-small-buffer
 
 TESTS += check-failmalloc.sh
 
 check_PROGRAMS = test-mem test-mnote test-value test-integers test-parse test-parse-from-data \
 	test-tagtable test-sorted test-fuzzer test-extract test-null test-gps test-mnote-save \
-	test-save-entry test-mnote-small-buffer
+	test-mnote-empty test-save-entry test-mnote-small-buffer
 
 LDADD = $(top_builddir)/libexif/libexif.la $(LTLIBINTL)
 

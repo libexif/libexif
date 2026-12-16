@@ -57,6 +57,7 @@ exif_log_code_get_title (ExifLogCode code)
 	unsigned int i;
 
 	for (i = 0; codes[i].title; i++) if (codes[i].code == code) break;
+	if (!codes[i].title) return NULL;
 	return _(codes[i].title);
 }
 
@@ -66,6 +67,7 @@ exif_log_code_get_message (ExifLogCode code)
 	unsigned int i;
 
 	for (i = 0; codes[i].message; i++) if (codes[i].code == code) break;
+	if (!codes[i].message) return NULL;
 	return _(codes[i].message);
 }
 
