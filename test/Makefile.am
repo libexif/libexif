@@ -34,16 +34,26 @@ endif
 #      here yet.
 
 TESTS = test-mem test-value test-integers test-parse test-parse-from-data test-tagtable test-sorted \
-	test-fuzzer test-null test-gps test-mnote-save test-mnote-empty test-save-entry parse-regression.sh swap-byte-order.sh \
+	test-fuzzer test-null test-gps test-mnote-save test-mnote-empty test-mnote-apple test-save-entry parse-regression.sh swap-byte-order.sh \
 	extract-parse.sh check-mnote.sh
 
 TESTS += check-failmalloc.sh
 
 check_PROGRAMS = test-mem test-mnote test-value test-integers test-parse test-parse-from-data \
 	test-tagtable test-sorted test-fuzzer test-extract test-null test-gps test-mnote-save \
-	test-mnote-empty test-save-entry
+	test-mnote-empty test-mnote-apple test-save-entry
 
 LDADD = $(top_builddir)/libexif/libexif.la $(LTLIBINTL)
+
+# The Apple MakerNote is not built into libexif yet (see
+# libexif/Makefile.am), so this test compiles its sources directly.
+test_mnote_apple_SOURCES = test-mnote-apple.c \
+	$(top_srcdir)/libexif/apple/exif-mnote-data-apple.c \
+	$(top_srcdir)/libexif/apple/mnote-apple-entry.c \
+	$(top_srcdir)/libexif/apple/mnote-apple-tag.c \
+	$(top_srcdir)/libexif/apple/exif-mnote-data-apple.h \
+	$(top_srcdir)/libexif/apple/mnote-apple-entry.h \
+	$(top_srcdir)/libexif/apple/mnote-apple-tag.h
 
 EXTRA_DIST = \
 	test-fuzzer-persistent.c \
