@@ -22,7 +22,10 @@
  */
 
 #include "libexif/exif-data.h"
+#include "libexif/exif-mem.h"
 #include "libexif/exif-mnote-data.h"
+#include "libexif/exif-mnote-data-priv.h"
+#include "libexif/apple/exif-mnote-data-apple.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -68,6 +71,23 @@ static unsigned int build_exif(unsigned char *b, const unsigned char *mnote,
     return MNOTE_OFFSET + mlen;
 }
 
+/* Load the MakerNote directly, since Apple support is not built into
+ * libexif yet and exif_data_get_mnote_data() would not find it. */
+static ExifMnoteData *load_apple_mnote(const unsigned char *exif,
+                                       unsigned int total) {
+    ExifMem *mem = exif_mem_new_default();
+    ExifMnoteData *md;
+
+    if (!mem) return NULL;
+    md = exif_mnote_data_apple_new(mem);
+    exif_mem_unref(mem);
+    if (!md) return NULL;
+
+    exif_mnote_data_set_offset(md, MNOTE_OFFSET - 6);
+    exif_mnote_data_load(md, exif, total);
+    return md;
+}
+
 static void put_apple_entry_le(unsigned char *m, unsigned int o,
                                unsigned int tag, unsigned int fmt,
                                unsigned int count, unsigned int val_or_ofs) {
@@ -81,7 +101,6 @@ static void put_apple_entry_le(unsigned char *m, unsigned int o,
 static int test_skip_invalid_entry(void) {
     unsigned char mnote[16 + 2 * 12 + 4];
     unsigned char exif[MNOTE_OFFSET + sizeof(mnote)];
-    ExifData *ed;
     ExifMnoteData *md;
     unsigned int total;
 
@@ -97,23 +116,17 @@ static int test_skip_invalid_entry(void) {
     put_apple_entry_le(mnote, 28, 0x0002, EXIF_FORMAT_LONG, 1, 42);
 
     total = build_exif(exif, mnote, (unsigned int)sizeof(mnote));
-    ed = exif_data_new_from_data(exif, total);
-    if (!ed) return 1;
-
-    md = exif_data_get_mnote_data(ed);
-    if (!md) {
-        exif_data_unref(ed);
-        return 1;
-    }
+    md = load_apple_mnote(exif, total);
+    if (!md) return 1;
 
     if (exif_mnote_data_count(md) != 1 || exif_mnote_data_get_id(md, 0) != 0x0002) {
         fprintf(stderr, "Expected 1 valid entry (tag 0x0002), got count=%u id=0x%x\n",
                 exif_mnote_data_count(md), exif_mnote_data_get_id(md, 0));
-        exif_data_unref(ed);
+        exif_mnote_data_unref(md);
         return 1;
     }
 
-    exif_data_unref(ed);
+    exif_mnote_data_unref(md);
     return 0;
 }
 
@@ -124,7 +137,6 @@ static int test_aggregate_alloc_limit(void) {
     const unsigned int mlen = 16 + ntags * 12 + 4 + payload_len;
     unsigned char *mnote = calloc(1, mlen);
     unsigned char *exif = calloc(1, MNOTE_OFFSET + mlen);
-    ExifData *ed;
     ExifMnoteData *md;
     unsigned int i, total, count;
 
@@ -147,26 +159,20 @@ static int test_aggregate_alloc_limit(void) {
     }
 
     total = build_exif(exif, mnote, mlen);
-    ed = exif_data_new_from_data(exif, total);
+    md = load_apple_mnote(exif, total);
     free(mnote);
     free(exif);
-    if (!ed) return 1;
-
-    md = exif_data_get_mnote_data(ed);
-    if (!md) {
-        exif_data_unref(ed);
-        return 1;
-    }
+    if (!md) return 1;
 
     count = exif_mnote_data_count(md);
     if (count == 0 || count >= ntags) {
         fprintf(stderr, "Expected aggregate limit to stop before %u entries, got %u\n",
                 ntags, count);
-        exif_data_unref(ed);
+        exif_mnote_data_unref(md);
         return 1;
     }
 
-    exif_data_unref(ed);
+    exif_mnote_data_unref(md);
     return 0;
 }
 
@@ -174,7 +180,7 @@ static int test_aggregate_alloc_limit(void) {
 static int test_empty_entry_byte_order_swap(void) {
     unsigned char mnote[16 + 1 * 12 + 4];
     unsigned char exif[MNOTE_OFFSET + sizeof(mnote)];
-    ExifData *ed;
+    ExifMnoteData *md;
     unsigned int total;
 
     memset(mnote, 0, sizeof(mnote));
@@ -185,11 +191,11 @@ static int test_empty_entry_byte_order_swap(void) {
     put_apple_entry_le(mnote, 16, 0x0003, EXIF_FORMAT_SHORT, 0, 0);
 
     total = build_exif(exif, mnote, (unsigned int)sizeof(mnote));
-    ed = exif_data_new_from_data(exif, total);
-    if (!ed) return 1;
+    md = load_apple_mnote(exif, total);
+    if (!md) return 1;
 
-    exif_data_set_byte_order(ed, EXIF_BYTE_ORDER_MOTOROLA);
-    exif_data_unref(ed);
+    exif_mnote_data_set_byte_order(md, EXIF_BYTE_ORDER_MOTOROLA);
+    exif_mnote_data_unref(md);
     return 0;
 }
 
