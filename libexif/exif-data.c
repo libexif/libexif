@@ -509,17 +509,9 @@ exif_data_load_data_content (ExifData *data, ExifIfd ifd,
 				break;
 			case EXIF_TAG_JPEG_INTERCHANGE_FORMAT:
 				thumbnail_offset = o;
-				if (thumbnail_offset && thumbnail_length)
-					exif_data_load_data_thumbnail (data, d,
-								       ds, thumbnail_offset,
-								       thumbnail_length);
 				break;
 			case EXIF_TAG_JPEG_INTERCHANGE_FORMAT_LENGTH:
 				thumbnail_length = o;
-				if (thumbnail_offset && thumbnail_length)
-					exif_data_load_data_thumbnail (data, d,
-								       ds, thumbnail_offset,
-								       thumbnail_length);
 				break;
 			default:
 				return;
@@ -579,6 +571,11 @@ exif_data_load_data_content (ExifData *data, ExifIfd ifd,
 			break;
 		}
 	}
+
+	if (thumbnail_offset && thumbnail_length)
+		exif_data_load_data_thumbnail (data, d, ds,
+					       thumbnail_offset,
+					       thumbnail_length);
 }
 
 static int
