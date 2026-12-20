@@ -70,6 +70,7 @@ struct _ExifDataPrivate
 	ExifDataType data_type;
 
 	unsigned int ifd_used[EXIF_IFD_COUNT];
+	size_t copied_size;
 };
 
 static void *
@@ -215,10 +216,22 @@ exif_data_load_data_entry (ExifData *data, ExifEntry *entry,
 		return 0;
 	}
 
+	if (s > 4) {
+		size_t max_copy = (size_t) size * 2;
+		if (data->priv->copied_size > max_copy ||
+		    s > max_copy - data->priv->copied_size) {
+			exif_log (data->priv->log, EXIF_LOG_CODE_CORRUPT_DATA, "ExifData",
+				  "Entry data exceeds input size limit");
+			return 0;
+		}
+	}
+
 	entry->data = exif_data_alloc (data, s);
 	if (entry->data) {
 		entry->size = s;
 		memcpy (entry->data, d + doff, s);
+		if (s > 4)
+			data->priv->copied_size += s;
 	} else {
 		EXIF_LOG_NO_MEMORY(data->priv->log, "ExifData", s);
 		return 0;
@@ -1040,6 +1053,7 @@ exif_data_load_data (ExifData *data, const unsigned char *d_orig,
 		return;
 
 	/* Parse the actual exif data (usually offset 14 from start) */
+	data->priv->copied_size = 0;
 	exif_data_load_data_content (data, EXIF_IFD_0, d + 6, ds - 6, offset, 0);
 
 	/* IFD 1 offset */
