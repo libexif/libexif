@@ -16,5 +16,6 @@ test-mnote
 test-null
 test-sorted
 test-tagtable
+test-thumbnail-load
 test-tree
 test-value
