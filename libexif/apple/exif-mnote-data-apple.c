@@ -64,7 +64,10 @@ exif_mnote_data_apple_load(ExifMnoteData *md, const unsigned char *buf, unsigned
 
     /*printf("%s\n", __FUNCTION__);*/
 
-    if (!d || !buf || (buf_size < 6 + 16)) {
+    if (!d) {
+        return;
+    }
+    if (!buf || (buf_size < 6 + 16)) {
         exif_log(md->log, EXIF_LOG_CODE_CORRUPT_DATA,
                  "ExifMnoteDataApple", "Short MakerNote");
         return;
