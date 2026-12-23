@@ -143,6 +143,9 @@ exif_mnote_data_canon_save (ExifMnoteData *ne,
 		*buf_size = 0;
 		return;
 	}
+	/* Zero the buffer so the trailing next-IFD field and the value
+	 * field of any skipped entry are not uninitialized heap data. */
+	memset (*buf, 0, *buf_size);
 
 	/* Save the number of entries */
 	exif_set_short (*buf, n->order, (ExifShort) n->count);
@@ -159,8 +162,11 @@ exif_mnote_data_canon_save (ExifMnoteData *ne,
 						n->entries[i].components;
 		if (s > 65536) {
 			/* Corrupt data: EXIF data size is limited to the
-			 * maximum size of a JPEG segment (64 kb).
+			 * maximum size of a JPEG segment (64 kb). Store an
+			 * empty entry rather than claiming components whose
+			 * data was not saved.
 			 */
+			exif_set_long (*buf + o + 4, n->order, 0);
 			continue;
 		}
 		if (s > 4) {
