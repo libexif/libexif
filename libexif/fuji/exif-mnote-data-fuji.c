@@ -122,8 +122,11 @@ exif_mnote_data_fuji_save (ExifMnoteData *ne, unsigned char **buf,
 						n->entries[i].components;
 		if (s > 65536) {
 			/* Corrupt data: EXIF data size is limited to the
-			 * maximum size of a JPEG segment (64 kb).
+			 * maximum size of a JPEG segment (64 kb). Store an
+			 * empty entry rather than claiming components whose
+			 * data was not saved.
 			 */
+			exif_set_long (*buf + o - 4, n->order, 0);
 			continue;
 		}
 		if (s > 4) {
