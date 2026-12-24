@@ -835,9 +835,21 @@ mnote_olympus_entry_get_value (MnoteOlympusEntry *entry, char *v, unsigned int m
 		default:
 			snprintf (v, maxlen, _("%i bytes unknown data: "),
 				  entry->size);
-			for (i = 0; i < (int)entry->size; i++) {
-				sprintf (buf, "%02x", entry->data[i]);
-				strncat (v, buf, maxlen - strlen (v));
+			/* Only format as many bytes as fit in the output
+			 * buffer. Iterating over the whole entry here made
+			 * the cost proportional to entry->size * maxlen,
+			 * because strncat rescanned v on every byte, even
+			 * long after v was full. */
+			{
+				static const char hex[] = "0123456789abcdef";
+				size_t len = strlen (v);
+
+				for (i = 0; i < (int)entry->size && len < maxlen; i++) {
+					v[len++] = hex[entry->data[i] >> 4];
+					if (len < maxlen)
+						v[len++] = hex[entry->data[i] & 0xf];
+				}
+				v[len] = '\0';
 			}
 			break;
 		}
