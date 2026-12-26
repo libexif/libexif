@@ -104,7 +104,7 @@ exif_mnote_data_pentax_save (ExifMnoteData *ne,
 			return;
 		}
 		/* Write the magic header */
-		strcpy ((char *)*buf, "QVC");
+		memcpy ((char *)*buf, "QVC", 4);
 		exif_set_short (*buf + 4, n->order, (ExifShort) 0);
 
 		break;
@@ -119,7 +119,7 @@ exif_mnote_data_pentax_save (ExifMnoteData *ne,
 		}
 
 		/* Write the magic header */
-		strcpy ((char *)*buf, "AOC");
+		memcpy ((char *)*buf, "AOC", 4);
 		exif_set_short (*buf + 4, n->order, (ExifShort) (
 			(n->order == EXIF_BYTE_ORDER_INTEL) ?
 			('I' << 8) | 'I' :
@@ -136,7 +136,7 @@ exif_mnote_data_pentax_save (ExifMnoteData *ne,
 		}
 
 		/* Write the magic header */
-		strcpy ((char *)*buf, "AOC");
+		memcpy ((char *)*buf, "AOC", 4);
 		exif_set_short (*buf + 4, n->order, (ExifShort) 0);
 		break;
 

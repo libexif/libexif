@@ -124,8 +124,8 @@ exif_mnote_data_olympus_save (ExifMnoteData *ne,
 		}
 
 		/* Write the header and the number of entries. */
-		strcpy ((char *)*buf, n->version==sanyoV1?"SANYO":
-					(n->version==epsonV1?"EPSON":"OLYMP"));
+		memcpy ((char *)*buf, n->version==sanyoV1?"SANYO":
+					(n->version==epsonV1?"EPSON":"OLYMP"), 6);
 		exif_set_short (*buf + 6, n->order, (ExifShort) 1);
 		datao = n->offset;
 		break;
@@ -140,7 +140,7 @@ exif_mnote_data_olympus_save (ExifMnoteData *ne,
 		}
 
 		/* Write the header and the number of entries. */
-		strcpy ((char *)*buf, "OLYMPUS");
+		memcpy ((char *)*buf, "OLYMPUS", 8);
 		exif_set_short (*buf + 8, n->order, (ExifShort) (
 			(n->order == EXIF_BYTE_ORDER_INTEL) ?
 			('I' << 8) | 'I' :
@@ -171,7 +171,7 @@ exif_mnote_data_olympus_save (ExifMnoteData *ne,
 		}
 
 		/* Write the header and the number of entries. */
-		strcpy ((char *)*buf, "Nikon");
+		memcpy ((char *)*buf, "Nikon", 6);
 		(*buf)[6] = (unsigned char)n->version;
 
 		if (n->version != nikonV1) {

@@ -249,7 +249,7 @@ mnote_fuji_entry_get_value (MnoteFujiEntry *entry,
 				  _("Internal error (unknown value %i)"), vs);
 			break;
 		}
-		strncpy (val, _(items[i].elem[j].string), maxlen);
+		snprintf (val, maxlen + 1, "%s", _(items[i].elem[j].string));
 		break;
 	  case MNOTE_FUJI_TAG_FOCUS_POINT:
 		CF (entry->format, EXIF_FORMAT_SHORT, val, maxlen)
@@ -272,7 +272,7 @@ mnote_fuji_entry_get_value (MnoteFujiEntry *entry,
 		switch (entry->format) {
 		case EXIF_FORMAT_ASCII:
 		  if (entry->data)
-			strncpy (val, (char *)entry->data, MIN(maxlen, entry->size));
+			memcpy (val, (char *)entry->data, MIN(maxlen, entry->size));
 		  break;
 		case EXIF_FORMAT_SHORT:
 		  vs = exif_get_short (entry->data, entry->order);
