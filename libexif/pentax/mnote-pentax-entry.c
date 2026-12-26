@@ -364,7 +364,7 @@ mnote_pentax_entry_get_value (MnotePentaxEntry *entry,
 					  _("Internal error (unknown value %hu)"), vs);
 				break;
 			}
-			strncpy (val, _(items[i].elem[j].string), maxlen);
+			snprintf (val, maxlen + 1, "%s", _(items[i].elem[j].string));
 		} else {
 			/* Two-component values */
 			CF (entry->format, EXIF_FORMAT_SHORT, val, maxlen)
@@ -388,7 +388,7 @@ mnote_pentax_entry_get_value (MnotePentaxEntry *entry,
 					  _("Internal error (unknown value %hi %hi)"), vs, vs2);
 				break;
 			}
-			strncpy (val, _(items2[i].elem[j].string), maxlen);
+			snprintf (val, maxlen + 1, "%s", _(items2[i].elem[j].string));
 		}
 		break;
 
@@ -408,7 +408,7 @@ mnote_pentax_entry_get_value (MnotePentaxEntry *entry,
 	case MNOTE_PENTAX_TAG_TZ_DST:
 		CF (entry->format, EXIF_FORMAT_UNDEFINED, val, maxlen)
 		CC (entry->components, 4, val, maxlen)
-		strncpy (val, (char*)entry->data, MIN(maxlen, entry->size));
+		memcpy (val, (char*)entry->data, MIN(maxlen, entry->size));
 		break;
 	case MNOTE_PENTAX2_TAG_DATE:
 		CF (entry->format, EXIF_FORMAT_UNDEFINED, val, maxlen)
@@ -426,7 +426,7 @@ mnote_pentax_entry_get_value (MnotePentaxEntry *entry,
 		switch (entry->format) {
 		case EXIF_FORMAT_ASCII:
 		  if (entry->data)
-			strncpy (val, (char *)entry->data, MIN(maxlen, entry->size));
+			memcpy (val, (char *)entry->data, MIN(maxlen, entry->size));
 		  break;
 		case EXIF_FORMAT_SHORT:
 		  {

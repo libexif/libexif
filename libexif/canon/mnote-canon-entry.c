@@ -453,7 +453,7 @@ canon_search_table_value (const struct canon_entry_table_t table[],
 	}
 	if ((table[j].subtag == t) && (table[j].value == vs) && table[j].name) {
 		/* Matching subtag and value found. */
-		strncpy (val, _(table[j].name), maxlen);
+		snprintf (val, maxlen + 1, "%s", _(table[j].name));
 	} else {
 		/* No matching subtag and/or value found. */
 		snprintf (val, maxlen, "0x%04x", vs);
@@ -489,9 +489,9 @@ canon_search_table_bitfield (const struct canon_entry_table_t table[],
 		for (i = j; table[i].name && (table[i].subtag == t); i++) {
 			bit = table[i].value;
 			if ((vs >> bit) & 1) {
-				strncat(val, _(table[i].name), maxlen - strlen (val));
+				snprintf (val + strlen (val), maxlen - strlen (val) + 1, "%s", _(table[i].name));
 				if (bit != lastbit) 
-					strncat (val, _(", "), maxlen - strlen (val));
+					snprintf (val + strlen (val), maxlen - strlen (val) + 1, "%s", _(", "));
 			}
 		}
 	} else {
@@ -585,7 +585,7 @@ mnote_canon_entry_get_value (const MnoteCanonEntry *entry, unsigned int t, char 
 		switch (t) {
 		case 1:
 			if (!vs) {
-				strncpy(val, _("Off"), maxlen);
+				snprintf (val, maxlen + 1, "%s", _("Off"));
 				break;
 			}
 			snprintf (val, maxlen, _("%i (ms)"), vs * 100);
@@ -685,7 +685,7 @@ mnote_canon_entry_get_value (const MnoteCanonEntry *entry, unsigned int t, char 
 			break;
 		case 28:
 			if (vss <= 0) {
-				strncpy(val, _("Off"), maxlen);
+				snprintf (val, maxlen + 1, "%s", _("Off"));
 				break;
 			}
 			snprintf (val, maxlen, _("%i (ms)"), vss * 100);
@@ -708,13 +708,13 @@ mnote_canon_entry_get_value (const MnoteCanonEntry *entry, unsigned int t, char 
 		/* fall through */
 	case MNOTE_CANON_TAG_IMAGE_TYPE:
 		CF (entry->format, EXIF_FORMAT_ASCII, val, maxlen)
-		strncpy (val, (char *)data, MIN (entry->size, maxlen));
+		memcpy (val, (char *)data, MIN (entry->size, maxlen));
 		break;
 
 	case MNOTE_CANON_TAG_FIRMWARE:
 		CF (entry->format, EXIF_FORMAT_ASCII, val, maxlen)
 /*		CC2 (entry->components, 24, 32, val, maxlen); Can also be 22 */
-		strncpy (val, (char *)data, MIN (entry->size, maxlen));
+		memcpy (val, (char *)data, MIN (entry->size, maxlen));
 		break;
 
 	case MNOTE_CANON_TAG_IMAGE_NUMBER:
@@ -744,7 +744,7 @@ mnote_canon_entry_get_value (const MnoteCanonEntry *entry, unsigned int t, char 
 		if (size < 2 + t*2 + 2) return NULL;
 		vs = exif_get_short (data + 2 + t * 2, entry->order);
 		snprintf (buf, sizeof (buf), "%u", vs);
-		strncat (val, buf, maxlen - strlen (val));
+		snprintf (val + strlen (val), maxlen - strlen (val) + 1, "%s", buf);
 		break;
 
 	case MNOTE_CANON_TAG_COLOR_INFORMATION:
@@ -814,7 +814,7 @@ mnote_canon_entry_get_value (const MnoteCanonEntry *entry, unsigned int t, char 
 		  }
 		  break;
 		case EXIF_FORMAT_ASCII:
-			strncpy (val, (char *)data, MIN (entry->size, maxlen));
+			memcpy (val, (char *)data, MIN (entry->size, maxlen));
 			break;
 		default:
 		  snprintf (val, maxlen, _("%i bytes unknown data"),

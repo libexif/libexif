@@ -391,7 +391,7 @@ mnote_olympus_entry_get_value (MnoteOlympusEntry *entry, char *v, unsigned int m
 		CC (entry->components, 1, v, maxlen)
 		vr = exif_get_rational (entry->data, entry->order);
 		if (!vr.numerator || !vr.denominator) {
-			strncpy (v, _("No manual focus selection"), maxlen);
+			snprintf (v, maxlen + 1, "%s", _("No manual focus selection"));
 		} else {
 			r = R2D(vr);
 			snprintf (v, maxlen, _("%2.2f meters"), r);
@@ -420,18 +420,18 @@ mnote_olympus_entry_get_value (MnoteOlympusEntry *entry, char *v, unsigned int m
 		CF (entry->format, EXIF_FORMAT_UNDEFINED, v, maxlen)
 		CC (entry->components, 4, v, maxlen)
 		switch (  *( entry->data+1)  ) {
-		  	case  0: strncpy (v, _("AF position: center"), maxlen); break;
-		  	case  1: strncpy (v, _("AF position: top"), maxlen); break;
-		  	case  2: strncpy (v, _("AF position: bottom"), maxlen); break;
-		  	case  3: strncpy (v, _("AF position: left"), maxlen); break;
-		  	case  4: strncpy (v, _("AF position: right"), maxlen); break;
-			case  5: strncpy (v, _("AF position: upper-left"), maxlen); break;
-		  	case  6: strncpy (v, _("AF position: upper-right"), maxlen); break;
-		  	case  7: strncpy (v, _("AF position: lower-left"), maxlen); break;
-		  	case  8: strncpy (v, _("AF position: lower-right"), maxlen); break;
-		  	case  9: strncpy (v, _("AF position: far left"), maxlen); break;
-		  	case  10: strncpy (v, _("AF position: far right"), maxlen); break;
-		  	default: strncpy (v, _("Unknown AF position"), maxlen);
+		  	case  0: snprintf (v, maxlen + 1, "%s", _("AF position: center")); break;
+		  	case  1: snprintf (v, maxlen + 1, "%s", _("AF position: top")); break;
+		  	case  2: snprintf (v, maxlen + 1, "%s", _("AF position: bottom")); break;
+		  	case  3: snprintf (v, maxlen + 1, "%s", _("AF position: left")); break;
+		  	case  4: snprintf (v, maxlen + 1, "%s", _("AF position: right")); break;
+			case  5: snprintf (v, maxlen + 1, "%s", _("AF position: upper-left")); break;
+		  	case  6: snprintf (v, maxlen + 1, "%s", _("AF position: upper-right")); break;
+		  	case  7: snprintf (v, maxlen + 1, "%s", _("AF position: lower-left")); break;
+		  	case  8: snprintf (v, maxlen + 1, "%s", _("AF position: lower-right")); break;
+		  	case  9: snprintf (v, maxlen + 1, "%s", _("AF position: far left")); break;
+		  	case  10: snprintf (v, maxlen + 1, "%s", _("AF position: far right")); break;
+		  	default: snprintf (v, maxlen + 1, "%s", _("Unknown AF position"));
 		}     
 		break;
 	case MNOTE_OLYMPUS_TAG_FLASHDEVICE:
@@ -453,14 +453,14 @@ mnote_olympus_entry_get_value (MnoteOlympusEntry *entry, char *v, unsigned int m
 			snprintf (v, maxlen, _("Unknown value %hi"), vs);
 			break;
 		}
-		strncpy (v, _(items[i].elem[j].string), maxlen);
+		snprintf (v, maxlen + 1, "%s", _(items[i].elem[j].string));
 		break;
 	case MNOTE_OLYMPUS_TAG_DIGIZOOM:
 		if (entry->format == EXIF_FORMAT_RATIONAL) {
 			CC (entry->components, 1, v, maxlen)
 			vr = exif_get_rational (entry->data, entry->order);
 			if (!vr.numerator || !vr.denominator) {
-				strncpy (v, _("None"), maxlen);
+				snprintf (v, maxlen + 1, "%s", _("None"));
 			} else {
 				r = R2D(vr);
 				snprintf (v, maxlen, "%2.2f", r);
@@ -524,7 +524,7 @@ mnote_olympus_entry_get_value (MnoteOlympusEntry *entry, char *v, unsigned int m
 			snprintf (v, maxlen, _("Unknown value %hi"), vs);
 			break;
 		}
-		strncpy (v, _(items[i].elem[j].string), maxlen);
+		snprintf (v, maxlen + 1, "%s", _(items[i].elem[j].string));
 		break;
 	case MNOTE_OLYMPUS_TAG_NOISEREDUCTION:
 	case MNOTE_SANYO_TAG_WIDERANGE:
@@ -540,14 +540,14 @@ mnote_olympus_entry_get_value (MnoteOlympusEntry *entry, char *v, unsigned int m
 		vs = exif_get_short (entry->data, entry->order);
 		switch (vs) {
 		case 0:
-			strncpy (v, _("Off"), maxlen);
+			snprintf (v, maxlen + 1, "%s", _("Off"));
 			break;
 		case 1:
-			strncpy (v, _("On"), maxlen);
+			snprintf (v, maxlen + 1, "%s", _("On"));
 			break;
 		default:
-			sprintf (buf, _("Unknown %hu"), vs);
-			strncat (v, buf, maxlen - strlen (v));
+			snprintf (buf, sizeof (buf), _("Unknown %hu"), vs);
+			snprintf (v + strlen (v), maxlen - strlen (v) + 1, "%s", buf);
 			break;
 		}
 		break;
@@ -557,17 +557,17 @@ mnote_olympus_entry_get_value (MnoteOlympusEntry *entry, char *v, unsigned int m
 		vs = exif_get_short (entry->data, entry->order);
 		switch (vs) {
 		case 0:
-			strncpy (v, _("Off"), maxlen);
+			snprintf (v, maxlen + 1, "%s", _("Off"));
 			break;
 		case 1:
-			strncpy (v, _("On"), maxlen);
+			snprintf (v, maxlen + 1, "%s", _("On"));
 			break;
 		case 2:
-			strncpy (v, _("2 sec."), maxlen);
+			snprintf (v, maxlen + 1, "%s", _("2 sec."));
 			break;
 		default:
-			sprintf (buf, _("Unknown %hu"), vs);
-			strncat (v, buf, maxlen - strlen (v));
+			snprintf (buf, sizeof (buf), _("Unknown %hu"), vs);
+			snprintf (v + strlen (v), maxlen - strlen (v) + 1, "%s", buf);
 			break;
 		}
 		break;
@@ -596,41 +596,41 @@ mnote_olympus_entry_get_value (MnoteOlympusEntry *entry, char *v, unsigned int m
 		vl = exif_get_long (entry->data, entry->order);
 		switch (vl) {
 		case 0:
-			strncpy (v, _("Normal"), maxlen);
+			snprintf (v, maxlen + 1, "%s", _("Normal"));
 			break;
 		case 1:
-			strncpy (v, _("Unknown"), maxlen);
+			snprintf (v, maxlen + 1, "%s", _("Unknown"));
 			break;
 		case 2:
-			strncpy (v, _("Fast"), maxlen);
+			snprintf (v, maxlen + 1, "%s", _("Fast"));
 			break;
 		case 3:
-			strncpy (v, _("Panorama"), maxlen);
+			snprintf (v, maxlen + 1, "%s", _("Panorama"));
 			break;
 		default:
 			snprintf (v, maxlen, "%li", (long int) vl);
 		}
 		vl = exif_get_long (entry->data + 4, entry->order);
 		snprintf (buf, sizeof (buf), "/%li/", (long int) vl);
-		strncat (v, buf, maxlen - strlen (v));
+		snprintf (v + strlen (v), maxlen - strlen (v) + 1, "%s", buf);
 		vl = exif_get_long (entry->data + 8, entry->order);
 		switch (vl) {
 		case 1:
-			strncat (v, _("Left to right"), maxlen - strlen (v));
+			snprintf (v + strlen (v), maxlen - strlen (v) + 1, "%s", _("Left to right"));
 			break;
 		case 2:
-			strncat (v, _("Right to left"), maxlen - strlen (v));
+			snprintf (v + strlen (v), maxlen - strlen (v) + 1, "%s", _("Right to left"));
 			break;
 		case 3:
-			strncat (v, _("Bottom to top"), maxlen - strlen (v));
+			snprintf (v + strlen (v), maxlen - strlen (v) + 1, "%s", _("Bottom to top"));
 			break;
 		case 4:
-			strncat (v, _("Top to bottom"), maxlen - strlen (v));
+			snprintf (v + strlen (v), maxlen - strlen (v) + 1, "%s", _("Top to bottom"));
 			break;
 		default:
 			snprintf (buf, sizeof (buf), "%li",
 				  (long int) vl);
-			strncat (v, buf, maxlen - strlen (v));
+			snprintf (v + strlen (v), maxlen - strlen (v) + 1, "%s", buf);
 		}
 		break;
 	case MNOTE_OLYMPUS_TAG_LENSDISTORTION:
@@ -638,16 +638,16 @@ mnote_olympus_entry_get_value (MnoteOlympusEntry *entry, char *v, unsigned int m
 			/* Epson uses a single SHORT here */
 			CC (entry->components, 1, v, maxlen)
 			vs = exif_get_short (entry->data, entry->order);
-			sprintf (buf, "%hu", vs);
-			strncat (v, buf, maxlen - strlen (v));
+			snprintf (buf, sizeof (buf), "%hu", vs);
+			snprintf (v + strlen (v), maxlen - strlen (v) + 1, "%s", buf);
 		} else {
 			/* Others use an array of SSHORT here */
 			CC (entry->components, 6, v, maxlen)
 			CF (entry->format, EXIF_FORMAT_SSHORT, v, maxlen)
 			for (i=0; i < (int)entry->components; ++i) {
 				vss = exif_get_sshort (entry->data+2*i, entry->order);
-				sprintf (buf, "%hd ", vss);
-				strncat (v, buf, maxlen - strlen (v));
+				snprintf (buf, sizeof (buf), "%hd ", vss);
+				snprintf (v + strlen (v), maxlen - strlen (v) + 1, "%s", buf);
 			}
 		}
 		break;
@@ -656,37 +656,37 @@ mnote_olympus_entry_get_value (MnoteOlympusEntry *entry, char *v, unsigned int m
 		CC (entry->components, 6, v, maxlen)
 		for (i=0; i < (int)entry->components; ++i) {
 			vs = exif_get_short (entry->data+2*i, entry->order);
-			sprintf (buf, "%hu ", vs);
-			strncat (v, buf, maxlen - strlen (v));
+			snprintf (buf, sizeof (buf), "%hu ", vs);
+			snprintf (v + strlen (v), maxlen - strlen (v) + 1, "%s", buf);
 		}
 		break;
 	case MNOTE_OLYMPUS_TAG_VERSION:
 		CF (entry->format, EXIF_FORMAT_ASCII, v, maxlen)
 		CC2 (entry->components, 5, 8, v, maxlen)
-		strncpy (v, (char *)entry->data, MIN (maxlen, entry->size));
+		memcpy (v, (char *)entry->data, MIN (maxlen, entry->size));
 		break;
 	case MNOTE_OLYMPUS_TAG_SERIALNUMBER2:
 		CF (entry->format, EXIF_FORMAT_ASCII, v, maxlen)
 		if (entry->data)
-			strncpy (v, (char *)entry->data, MIN (maxlen, entry->size));
+			memcpy (v, (char *)entry->data, MIN (maxlen, entry->size));
 		break;
 	case MNOTE_OLYMPUS_TAG_INFO:
 		CF (entry->format, EXIF_FORMAT_ASCII, v, maxlen)
 		CC2 (entry->components, 52, 60, v, maxlen)
-		strncpy (v, (char *)entry->data, MIN (maxlen, entry->size));
+		memcpy (v, (char *)entry->data, MIN (maxlen, entry->size));
 		break;
 	case MNOTE_OLYMPUS_TAG_ID:
 		CF (entry->format, EXIF_FORMAT_UNDEFINED, v, maxlen)
 		CC (entry->components, 32, v, maxlen)
-		strncpy (v, (char *)entry->data, MIN (maxlen, entry->size));
+		memcpy (v, (char *)entry->data, MIN (maxlen, entry->size));
 		break;
 	case MNOTE_OLYMPUS_TAG_UNKNOWN_4:
 		CF (entry->format, EXIF_FORMAT_LONG, v, maxlen)
 		CC (entry->components, 30, v, maxlen)
 		for (i=0; i < (int)entry->components; ++i) {
 			vl = exif_get_long (entry->data+4*i, entry->order);
-			sprintf (buf, "%lu ", (unsigned long)vl);
-			strncat (v, buf, maxlen - strlen (v));
+			snprintf (buf, sizeof (buf), "%lu ", (unsigned long)vl);
+			snprintf (v + strlen (v), maxlen - strlen (v) + 1, "%s", buf);
 		}
 		break;
 	case MNOTE_OLYMPUS_TAG_FOCUSDIST:
@@ -694,7 +694,7 @@ mnote_olympus_entry_get_value (MnoteOlympusEntry *entry, char *v, unsigned int m
 		CC (entry->components, 1, v, maxlen)
 		vr = exif_get_rational (entry->data, entry->order);
 		if (!vr.numerator || !vr.denominator) {
-			strncpy (v, _("Unknown"), maxlen);
+			snprintf (v, maxlen + 1, "%s", _("Unknown"));
 		}
 		else {
 			unsigned long tmp = vr.numerator / vr.denominator;
@@ -707,7 +707,7 @@ mnote_olympus_entry_get_value (MnoteOlympusEntry *entry, char *v, unsigned int m
 		vs = exif_get_short (entry->data, entry->order);
 		switch (vs) {
 		case 1:
-			strncpy (v, _("Automatic"), maxlen);
+			snprintf (v, maxlen + 1, "%s", _("Automatic"));
 			break;
 		case 2:
 			{
@@ -740,16 +740,16 @@ mnote_olympus_entry_get_value (MnoteOlympusEntry *entry, char *v, unsigned int m
 					snprintf (v, maxlen, _("Manual: %liK"), colorTemp);
 				}
 				else {
-					strncpy (v, _("Manual: unknown"), maxlen);
+					snprintf (v, maxlen + 1, "%s", _("Manual: unknown"));
 				}
 
 			}
 			break;
 		case 3:
-			strncpy (v, _("One-touch"), maxlen);
+			snprintf (v, maxlen + 1, "%s", _("One-touch"));
 			break;
 		default:
-			strncpy (v, _("Unknown"), maxlen);
+			snprintf (v, maxlen + 1, "%s", _("Unknown"));
 			break;
 		}
 		break;
@@ -760,8 +760,8 @@ mnote_olympus_entry_get_value (MnoteOlympusEntry *entry, char *v, unsigned int m
 		vs = exif_get_short (entry->data, entry->order);
 		snprintf (v, maxlen, "%hu ", vs);
 		vs = exif_get_short (entry->data + 2, entry->order);
-		sprintf (buf, "%hu", vs);
-		strncat (v, buf, maxlen - strlen (v));
+		snprintf (buf, sizeof (buf), "%hu", vs);
+		snprintf (v + strlen (v), maxlen - strlen (v) + 1, "%s", buf);
 		break;
 	case MNOTE_OLYMPUS_TAG_BLACKLEVEL:
 	case MNOTE_NIKON_TAG_IMAGEBOUNDARY:
@@ -774,8 +774,8 @@ mnote_olympus_entry_get_value (MnoteOlympusEntry *entry, char *v, unsigned int m
 			CC (entry->components, 9, v, maxlen)
 		for (i=0; i < (int)entry->components; ++i) {
 			vs = exif_get_short (entry->data+2*i, entry->order);
-			sprintf (buf, "%hu ", vs);
-			strncat (v, buf, maxlen - strlen (v));
+			snprintf (buf, sizeof (buf), "%hu ", vs);
+			snprintf (v + strlen (v), maxlen - strlen (v) + 1, "%s", buf);
 		}
 		break;
 	case MNOTE_NIKON1_TAG_FOCUS:
@@ -789,7 +789,7 @@ mnote_olympus_entry_get_value (MnoteOlympusEntry *entry, char *v, unsigned int m
 		switch (entry->format) {
 		case EXIF_FORMAT_ASCII:
 			if (entry->data)
-				strncpy (v, (char *)entry->data, MIN (maxlen, entry->size));
+				memcpy (v, (char *)entry->data, MIN (maxlen, entry->size));
 			break;
 		case EXIF_FORMAT_SHORT:
 			CC (entry->components, 1, v, maxlen)
@@ -815,7 +815,7 @@ mnote_olympus_entry_get_value (MnoteOlympusEntry *entry, char *v, unsigned int m
 			CC (entry->components, 1, v, maxlen)
 			vr = exif_get_rational (entry->data, entry->order);
 			if (!vr.denominator) {
-				strncpy (v, _("Infinite"), maxlen);
+				snprintf (v, maxlen + 1, "%s", _("Infinite"));
 			} else {
 				r = R2D(vr);
 				snprintf (v, maxlen, "%2.3f", r);
@@ -825,7 +825,7 @@ mnote_olympus_entry_get_value (MnoteOlympusEntry *entry, char *v, unsigned int m
 			CC (entry->components, 1, v, maxlen)
 			vsr = exif_get_srational (entry->data, entry->order);
 			if (!vsr.denominator) {
-				strncpy (v, _("Infinite"), maxlen);
+				snprintf (v, maxlen + 1, "%s", _("Infinite"));
 			} else {
 				r = R2D(vsr);
 				snprintf (v, maxlen, "%2.3f", r);
@@ -836,8 +836,8 @@ mnote_olympus_entry_get_value (MnoteOlympusEntry *entry, char *v, unsigned int m
 			snprintf (v, maxlen, _("%i bytes unknown data: "),
 				  entry->size);
 			for (i = 0; i < (int)entry->size; i++) {
-				sprintf (buf, "%02x", entry->data[i]);
-				strncat (v, buf, maxlen - strlen (v));
+				snprintf (buf, sizeof (buf), "%02x", entry->data[i]);
+				snprintf (v + strlen (v), maxlen - strlen (v) + 1, "%s", buf);
 			}
 			break;
 		}

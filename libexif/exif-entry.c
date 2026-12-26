@@ -532,7 +532,7 @@ exif_entry_format_value(ExifEntry *e, char *val, size_t maxlen)
 		}
 		break;
 	case EXIF_FORMAT_ASCII:
-		strncpy (val, (char *) e->data, MIN (maxlen-1, e->size));
+		memcpy (val, (char *) e->data, MIN (maxlen-1, e->size));
 		val[MIN (maxlen-1, e->size)] = 0;
 		break;
 	case EXIF_FORMAT_RATIONAL:
@@ -929,11 +929,11 @@ exif_entry_get_value (ExifEntry *e, char *val, unsigned int maxlen)
 		 * NULL terminated.
 		 */
 		if ((e->size >= 8) && !memcmp (e->data, "ASCII\0\0\0", 8)) {
-			strncpy (val, (char *) e->data + 8, MIN (e->size - 8, maxlen-1));
+			memcpy (val, (char *) e->data + 8, MIN (e->size - 8, maxlen-1));
 			break;
 		}
 		if ((e->size >= 8) && !memcmp (e->data, "UNICODE\0", 8)) {
-			strncpy (val, _("Unsupported UNICODE string"), maxlen-1);
+			snprintf (val, maxlen, "%s", _("Unsupported UNICODE string"));
 		/* FIXME: use iconv to convert into the locale encoding.
 		 * EXIF 2.2 implies (but does not say) that this encoding is
 		 * UCS-2.
@@ -941,7 +941,7 @@ exif_entry_get_value (ExifEntry *e, char *val, unsigned int maxlen)
 			break;
 		}
 		if ((e->size >= 8) && !memcmp (e->data, "JIS\0\0\0\0\0", 8)) {
-			strncpy (val, _("Unsupported JIS string"), maxlen-1);
+			snprintf (val, maxlen, "%s", _("Unsupported JIS string"));
 		/* FIXME: use iconv to convert into the locale encoding */
 			break;
 		}
@@ -970,7 +970,7 @@ exif_entry_get_value (ExifEntry *e, char *val, unsigned int maxlen)
 	case EXIF_TAG_EXIF_VERSION:
 		CF (e, EXIF_FORMAT_UNDEFINED, val, maxlen)
 		CC (e, 4, val, maxlen)
-		strncpy (val, _("Unknown Exif Version"), maxlen-1);
+		snprintf (val, maxlen, "%s", _("Unknown Exif Version"));
 		for (i = 0; *versions[i].label; i++) {
 			if (!memcmp (e->data, versions[i].label, 4)) {
     				snprintf (val, maxlen,
@@ -985,11 +985,11 @@ exif_entry_get_value (ExifEntry *e, char *val, unsigned int maxlen)
 		CF (e, EXIF_FORMAT_UNDEFINED, val, maxlen)
 		CC (e, 4, val, maxlen)
 		if (!memcmp (e->data, "0100", 4))
-			strncpy (val, _("FlashPix Version 1.0"), maxlen-1);
+			snprintf (val, maxlen, "%s", _("FlashPix Version 1.0"));
 		else if (!memcmp (e->data, "0101", 4))
-			strncpy (val, _("FlashPix Version 1.01"), maxlen-1);
+			snprintf (val, maxlen, "%s", _("FlashPix Version 1.01"));
 		else
-			strncpy (val, _("Unknown FlashPix Version"), maxlen-1);
+			snprintf (val, maxlen, "%s", _("Unknown FlashPix Version"));
 		break;
 	case EXIF_TAG_COPYRIGHT:
 		CF (e, EXIF_FORMAT_ASCII, val, maxlen)
@@ -1000,14 +1000,14 @@ exif_entry_get_value (ExifEntry *e, char *val, unsigned int maxlen)
 		 * Remember that a corrupted tag might not be NUL-terminated
 		 */
 		if (e->size && e->data && match_repeated_char(e->data, ' ', e->size))
-			strncpy (val, (char *) e->data, MIN (maxlen-1, e->size));
+			memcpy (val, (char *) e->data, MIN (maxlen-1, e->size));
 		else
-			strncpy (val, _("[None]"), maxlen-1);
-		strncat (val, " ", maxlen-1 - strlen (val));
-		strncat (val, _("(Photographer)"), maxlen-1 - strlen (val));
+			snprintf (val, maxlen, "%s", _("[None]"));
+		snprintf (val + strlen (val), maxlen - strlen (val), "%s", " ");
+		snprintf (val + strlen (val), maxlen - strlen (val), "%s", _("(Photographer)"));
 
 		/* Second part: Editor. */
-		strncat (val, " - ", maxlen-1 - strlen (val));
+		snprintf (val + strlen (val), maxlen - strlen (val), "%s", " - ");
 		k = 0;
 		if (e->size && e->data) {
 			const unsigned char *tagdata = memchr(e->data, 0, e->size);
@@ -1015,15 +1015,17 @@ exif_entry_get_value (ExifEntry *e, char *val, unsigned int maxlen)
 				unsigned int editor_ofs = tagdata - e->data;
 				unsigned int remaining = e->size - editor_ofs;
 				if (match_repeated_char(tagdata, ' ', remaining)) {
-					strncat (val, (const char*)tagdata, MIN (maxlen-1 - strlen (val), remaining));
+					snprintf (val + strlen (val),
+						  MIN (maxlen - strlen (val), remaining + 1),
+						  "%s", (const char*)tagdata);
 					++k;
 				}
 			}
 		}
 		if (!k)
-			strncat (val, _("[None]"), maxlen-1 - strlen (val));
-		strncat (val, " ", maxlen-1 - strlen (val));
-		strncat (val, _("(Editor)"), maxlen-1 - strlen (val));
+			snprintf (val + strlen (val), maxlen - strlen (val), "%s", _("[None]"));
+		snprintf (val + strlen (val), maxlen - strlen (val), "%s", " ");
+		snprintf (val + strlen (val), maxlen - strlen (val), "%s", _("(Editor)"));
 
 		break;
 	case EXIF_TAG_FNUMBER:
@@ -1049,7 +1051,7 @@ exif_entry_get_value (ExifEntry *e, char *val, unsigned int maxlen)
 		d = (double) v_rat.numerator / (double) v_rat.denominator;
 		snprintf (val, maxlen, _("%.02f EV"), d);
 		snprintf (b, sizeof (b), _(" (f/%.01f)"), pow (2, d / 2.));
-		strncat (val, b, maxlen-1 - strlen (val));
+		snprintf (val + strlen (val), maxlen - strlen (val), "%s", b);
 		break;
 	case EXIF_TAG_FOCAL_LENGTH:
 		CF (e, EXIF_FORMAT_RATIONAL, val, maxlen)
@@ -1089,7 +1091,7 @@ exif_entry_get_value (ExifEntry *e, char *val, unsigned int maxlen)
 
 		d = (double) v_rat.numerator / (double) v_rat.denominator;
 		snprintf (val, maxlen, "%.1f mm", d);
-		strncat (val, b, maxlen-1 - strlen (val));
+		snprintf (val + strlen (val), maxlen - strlen (val), "%s", b);
 		break;
 	case EXIF_TAG_SUBJECT_DISTANCE:
 		CF (e, EXIF_FORMAT_RATIONAL, val, maxlen)
@@ -1115,7 +1117,7 @@ exif_entry_get_value (ExifEntry *e, char *val, unsigned int maxlen)
 			snprintf (val, maxlen, _("1/%.0f"), 1. / d);
 		else
 			snprintf (val, maxlen, "%.0f", d);
-		strncat (val, _(" sec."), maxlen-1 - strlen (val));
+		snprintf (val + strlen (val), maxlen - strlen (val), "%s", _(" sec."));
 		break;
 	case EXIF_TAG_SHUTTER_SPEED_VALUE:
 		CF (e, EXIF_FORMAT_SRATIONAL, val, maxlen)
@@ -1133,7 +1135,7 @@ exif_entry_get_value (ExifEntry *e, char *val, unsigned int maxlen)
 		  snprintf (b, sizeof (b), _(" (1/%.0f sec.)"), 1. / d);
 		else
 		  snprintf (b, sizeof (b), _(" (%.0f sec.)"), d);
-		strncat (val, b, maxlen-1 - strlen (val));
+		snprintf (val + strlen (val), maxlen - strlen (val), "%s", b);
 		break;
 	case EXIF_TAG_BRIGHTNESS_VALUE:
 		CF (e, EXIF_FORMAT_SRATIONAL, val, maxlen)
@@ -1147,14 +1149,14 @@ exif_entry_get_value (ExifEntry *e, char *val, unsigned int maxlen)
 		snprintf (val, maxlen, _("%.02f EV"), d);
 		snprintf (b, sizeof (b), _(" (%.02f cd/m^2)"),
 			1. / (M_PI * 0.3048 * 0.3048) * pow (2, d));
-		strncat (val, b, maxlen-1 - strlen (val));
+		snprintf (val + strlen (val), maxlen - strlen (val), "%s", b);
 		break;
 	case EXIF_TAG_FILE_SOURCE:
 		CF (e, EXIF_FORMAT_UNDEFINED, val, maxlen)
 		CC (e, 1, val, maxlen)
 		v_byte = e->data[0];
 		if (v_byte == 3)
-			strncpy (val, _("DSC"), maxlen-1);
+			snprintf (val, maxlen, "%s", _("DSC"));
 		else
 			snprintf (val, maxlen, _("Internal error (unknown "
 				  "value %i)"), v_byte);
@@ -1173,9 +1175,9 @@ exif_entry_get_value (ExifEntry *e, char *val, unsigned int maxlen)
 			case 6: c = _("B"); break;
 			default: c = _("Reserved"); break;
 			}
-			strncat (val, c, maxlen-1 - strlen (val));
+			snprintf (val + strlen (val), maxlen - strlen (val), "%s", c);
 			if (i < 3)
-				strncat (val, " ", maxlen-1 - strlen (val));
+				snprintf (val + strlen (val), maxlen - strlen (val), "%s", " ");
 		}
 		break;
 	case EXIF_TAG_EXPOSURE_BIAS_VALUE:
@@ -1194,7 +1196,7 @@ exif_entry_get_value (ExifEntry *e, char *val, unsigned int maxlen)
 		CC (e, 1, val, maxlen)
 		v_byte = e->data[0];
 		if (v_byte == 1)
-			strncpy (val, _("Directly photographed"), maxlen-1);
+			snprintf (val, maxlen, "%s", _("Directly photographed"));
 		else
 			snprintf (val, maxlen, _("Internal error (unknown "
 				  "value %i)"), v_byte);
@@ -1207,9 +1209,9 @@ exif_entry_get_value (ExifEntry *e, char *val, unsigned int maxlen)
 			e->data + exif_format_get_size (e->format),
 			o);
 		if ((v_short == 2) && (v_short2 == 1))
-			strncpy (val, _("YCbCr4:2:2"), maxlen-1);
+			snprintf (val, maxlen, "%s", _("YCbCr4:2:2"));
 		else if ((v_short == 2) && (v_short2 == 2))
-			strncpy (val, _("YCbCr4:2:0"), maxlen-1);
+			snprintf (val, maxlen, "%s", _("YCbCr4:2:0"));
 		else
 			snprintf (val, maxlen, "%u, %u", v_short, v_short2);
 		break;
@@ -1255,14 +1257,14 @@ exif_entry_get_value (ExifEntry *e, char *val, unsigned int maxlen)
 		for (i = 1; i < e->components; i++) {
 			v_byte = e->data[i];
 			snprintf (b, sizeof (b), ".%u", v_byte);
-			strncat (val, b, maxlen-1 - strlen (val));
+			snprintf (val + strlen (val), maxlen - strlen (val), "%s", b);
 		}
 		break;
 	case EXIF_TAG_INTEROPERABILITY_VERSION:
 	/* a.k.a. case EXIF_TAG_GPS_LATITUDE: */
 		/* This tag occurs in EXIF_IFD_INTEROPERABILITY */
 		if (e->format == EXIF_FORMAT_UNDEFINED) {
-			strncpy (val, (char *) e->data, MIN (maxlen-1, e->size));
+			memcpy (val, (char *) e->data, MIN (maxlen-1, e->size));
 			break;
 		}
 		/* EXIF_TAG_GPS_LATITUDE is the same numerically as
@@ -1276,9 +1278,9 @@ exif_entry_get_value (ExifEntry *e, char *val, unsigned int maxlen)
 		CC (e, 1, val, maxlen)
 		v_byte = e->data[0];
 		if (v_byte == 0)
-			strncpy (val, _("Sea level"), maxlen-1);
+			snprintf (val, maxlen, "%s", _("Sea level"));
 		else if (v_byte == 1)
-			strncpy (val, _("Sea level reference"), maxlen-1);
+			snprintf (val, maxlen, "%s", _("Sea level reference"));
 		else
 			snprintf (val, maxlen, _("Internal error (unknown "
 				  "value %i)"), v_byte);
@@ -1352,7 +1354,7 @@ exif_entry_get_value (ExifEntry *e, char *val, unsigned int maxlen)
 		for (k = 0; list2[i].elem[j].values[k]; k++) {
 			size_t l = strlen (_(list2[i].elem[j].values[k]));
 			if ((maxlen > l) && (strlen (val) < l))
-				strncpy (val, _(list2[i].elem[j].values[k]), maxlen-1);
+				snprintf (val, maxlen, "%s", _(list2[i].elem[j].values[k]));
 		}
 		if (!val[0]) snprintf (val, maxlen, "%i", v_short);
 
@@ -1390,7 +1392,7 @@ exif_entry_get_value (ExifEntry *e, char *val, unsigned int maxlen)
 		else if (!*list[i].strings[j])
 			snprintf (val, maxlen, _("Unknown value %i"), v_short);
 		else
-			strncpy (val, _(list[i].strings[j]), maxlen-1);
+			snprintf (val, maxlen, "%s", _(list[i].strings[j]));
 		break;
 
 	case EXIF_TAG_XP_TITLE:
@@ -1414,7 +1416,8 @@ exif_entry_get_value (ExifEntry *e, char *val, unsigned int maxlen)
 				"Could not allocate %lu byte(s).", (unsigned long)s);
 			break;
 		}
-		memcpy(utf16, e->data, e->size);
+		if (e->size && e->data)
+			memcpy(utf16, e->data, e->size);
 
 		/* NUL terminate the string. If the size is odd (which isn't possible
 		 * for a valid UTF16 string), then this will overwrite the high byte of
@@ -1787,7 +1790,7 @@ exif_entry_initialize (ExifEntry *e, ExifTag tag)
 		e->size = exif_format_get_size (e->format) * e->components;
 		e->data = exif_entry_alloc (e, e->size);
 		if (!e->data) { clear_entry(e); break; }
-		strncpy ((char *)e->data, _("[None]"), e->size);
+		memcpy ((char *)e->data, _("[None]"), e->size); /* e->size == strlen + 1 */
 		break;
 	/* ASCII, default "[None]\0[None]\0" */
 	case EXIF_TAG_COPYRIGHT:
@@ -1796,8 +1799,9 @@ exif_entry_initialize (ExifEntry *e, ExifTag tag)
 		e->size = exif_format_get_size (e->format) * e->components;
 		e->data = exif_entry_alloc (e, e->size);
 		if (!e->data) { clear_entry(e); break; }
-		strcpy (((char *)e->data) + 0, _("[None]"));
-		strcpy (((char *)e->data) + strlen (_("[None]")) + 1, _("[None]"));
+		memcpy ((char *)e->data, _("[None]"), strlen (_("[None]")) + 1);
+		memcpy ((char *)e->data + strlen (_("[None]")) + 1, _("[None]"),
+			strlen (_("[None]")) + 1);
 		break;
 
 	/* UNDEFINED, 1 component, default 1 */

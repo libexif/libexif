@@ -66,13 +66,13 @@ mnote_apple_entry_get_value(MnoteAppleEntry *entry, char *v, unsigned int maxlen
     case MNOTE_APPLE_TAG_BURST_UUID:
     case MNOTE_APPLE_TAG_MEDIA_GROUP_UUID:
 	if (entry->format != EXIF_FORMAT_ASCII) return NULL;
-	strncpy (v, (char *) data, MIN (maxlen-1, size));
+	memcpy (v, (char *) data, MIN (maxlen-1, size));
 	v[MIN (maxlen-1, size)] = 0;
         break;
     default:
 	switch (entry->format) {
 	case EXIF_FORMAT_ASCII:
-	    strncpy (v, (char *)data, MIN(maxlen, size));
+	    memcpy (v, (char *)data, MIN(maxlen, size));
 	    break;
 	case EXIF_FORMAT_SHORT: {
 	    size_t i, len = 0;
