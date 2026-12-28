@@ -578,13 +578,7 @@ exif_data_load_data_content (ExifData *data, ExifIfd ifd,
 				if (data->priv->options & EXIF_DATA_OPTION_IGNORE_UNKNOWN_TAGS)
 					break;
 			}
-			/* One tag can only be added once to an IFD. Check
-			 * before loading the value: loading has side
-			 * effects (a MakerNote entry records its offset
-			 * for later interpretation), so a duplicate that
-			 * is rejected only afterwards would still move
-			 * that state, and its value would be copied for
-			 * nothing. */
+						/* Check duplicates before loading, as loading has side effects. */
 			if (exif_content_get_entry (data->ifd[ifd], tag)) {
 				exif_log (data->priv->log, EXIF_LOG_CODE_DEBUG,
 					  "ExifData",
