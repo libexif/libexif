@@ -1010,8 +1010,9 @@ exif_entry_get_value (ExifEntry *e, char *val, unsigned int maxlen)
 		strncat (val, " - ", maxlen-1 - strlen (val));
 		k = 0;
 		if (e->size && e->data) {
-			const unsigned char *tagdata = memchr(e->data, 0, e->size);
-			if (tagdata++) {
+			const unsigned char *nul = memchr(e->data, 0, e->size);
+			if (nul) {
+				const unsigned char *tagdata = nul + 1;
 				unsigned int editor_ofs = tagdata - e->data;
 				unsigned int remaining = e->size - editor_ofs;
 				if (match_repeated_char(tagdata, ' ', remaining)) {
