@@ -71,10 +71,7 @@ struct _ExifDataPrivate
 
 	unsigned int ifd_used[EXIF_IFD_COUNT];
 
-	/* Aggregate budget for data copied while loading, across all
-	 * IFDs and the thumbnail. Without it, many entries referencing
-	 * the same input range each retain a separate copy, amplifying
-	 * a 64 KiB segment into many MiB. */
+		/* Aggregate budget for data copied while loading. */
 	unsigned int load_copy_budget;
 	unsigned int load_copied;
 };
@@ -1045,11 +1042,7 @@ exif_data_load_data (ExifData *data, const unsigned char *d_orig,
 	if (ds > 0xfffe)
 		ds = 0xfffe;
 
-	/* Bound total retained copies to twice the segment size. Entry
-	 * data and the thumbnail are subsets of the segment, so twice
-	 * the size leaves room for legitimate overlap (for example a
-	 * thumbnail also referenced by an entry) while stopping
-	 * repeated same-range references from amplifying memory. */
+		/* Bound total retained copies to twice the segment size. */
 	data->priv->load_copy_budget = 2 * ds;
 	data->priv->load_copied = 0;
 
