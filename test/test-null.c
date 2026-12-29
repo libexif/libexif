@@ -227,6 +227,14 @@ static void entry_null_test(void)
 	char val[1024];
 	unsigned int i, j;
 	ExifData *d;
+	static const ExifTag empty_tags[] = {
+		EXIF_TAG_INTEROPERABILITY_VERSION,
+		EXIF_TAG_XP_TITLE,
+		EXIF_TAG_XP_COMMENT,
+		EXIF_TAG_XP_AUTHOR,
+		EXIF_TAG_XP_KEYWORDS,
+		EXIF_TAG_XP_SUBJECT
+	};
 
 	e = exif_entry_new_mem(NULL);
 	if (e) {
@@ -294,6 +302,25 @@ static void entry_null_test(void)
 				exit(13);
 			}
 		}
+	}
+
+	for (i = 0; i < sizeof(empty_tags) / sizeof(empty_tags[0]); i++) {
+		ExifIfd ifd = (empty_tags[i] == EXIF_TAG_INTEROPERABILITY_VERSION) ?
+			EXIF_IFD_INTEROPERABILITY : EXIF_IFD_0;
+
+		e = exif_entry_new();
+		if (!e) {
+			fprintf(stderr, "Out of memory\n");
+			exit(13);
+		}
+		exif_content_add_entry(d->ifd[ifd], e);
+		exif_entry_initialize(e, empty_tags[i]);
+		v = exif_entry_get_value(e, val, sizeof(val));
+		if (v != val || val[0] != '\0') {
+			fprintf(stderr, "Unexpected value in %s\n", "exif_entry_get_value");
+			exit(13);
+		}
+		exif_entry_unref(e);
 	}
 
 	exif_data_unref(d);

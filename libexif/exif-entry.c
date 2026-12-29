@@ -1263,7 +1263,8 @@ exif_entry_get_value (ExifEntry *e, char *val, unsigned int maxlen)
 	/* a.k.a. case EXIF_TAG_GPS_LATITUDE: */
 		/* This tag occurs in EXIF_IFD_INTEROPERABILITY */
 		if (e->format == EXIF_FORMAT_UNDEFINED) {
-			strncpy (val, (char *) e->data, MIN (maxlen-1, e->size));
+			if (e->data)
+				strncpy (val, (char *) e->data, MIN (maxlen-1, e->size));
 			break;
 		}
 		/* EXIF_TAG_GPS_LATITUDE is the same numerically as
@@ -1402,6 +1403,8 @@ exif_entry_get_value (ExifEntry *e, char *val, unsigned int maxlen)
 	{
 		unsigned char *utf16;
 		unsigned int s;
+
+		if (!e->data) break;
 
 		/* Sanity check the size to prevent overflow. Note EXIF files are 64kb at most. */
 		if (e->size >= 65536 - sizeof(uint16_t)*2) break;
