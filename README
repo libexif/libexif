@@ -28,6 +28,12 @@ GNU gettext will be used for language translation, if available.
 LIMITATIONS
 -----------
 
+libexif is an EXIF metadata library, not a general image decoder. The
+exif_data_new_from_file() API is documented for JPEG files. The memory-buffer
+APIs exif_data_new_from_data() and exif_data_load_data() accept raw JPEG or
+EXIF data. For other image containers, use format-specific support to
+extract the EXIF data before passing it to libexif.
+
 libexif can only handle some maker notes, and even those not very well. More
 work needs to be done. Note that libmnote has been merged with libexif - it
 is no longer needed.
