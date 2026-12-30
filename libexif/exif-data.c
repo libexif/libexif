@@ -70,6 +70,10 @@ struct _ExifDataPrivate
 	ExifDataType data_type;
 
 	unsigned int ifd_used[EXIF_IFD_COUNT];
+
+		/* Aggregate budget for data copied while loading. */
+	unsigned int load_copy_budget;
+	unsigned int load_copied;
 };
 
 static void *
@@ -162,6 +166,24 @@ exif_data_new_from_data (const unsigned char *data, unsigned int size)
 	return (edata);
 }
 
+/* Charge s copied bytes against the aggregate load budget.
+ * Returns 0 when the copy would exceed the budget. */
+static int
+exif_data_load_charge (ExifData *data, unsigned int s)
+{
+	if (s > data->priv->load_copy_budget - data->priv->load_copied) {
+		exif_log (data->priv->log, EXIF_LOG_CODE_CORRUPT_DATA,
+			  "ExifData",
+			  "Aggregate copied data exceeds load budget "
+			  "(%u + %u > %u), skipping.",
+			  data->priv->load_copied, s,
+			  data->priv->load_copy_budget);
+		return 0;
+	}
+	data->priv->load_copied += s;
+	return 1;
+}
+
 static int
 exif_data_load_data_entry (ExifData *data, ExifEntry *entry,
 			   const unsigned char *d,
@@ -214,6 +236,9 @@ exif_data_load_data_entry (ExifData *data, ExifEntry *entry,
 				  "Tag data goes past end of buffer (%u > %u)", doff+s, size);
 		return 0;
 	}
+
+	if (!exif_data_load_charge (data, s))
+		return 0;
 
 	entry->data = exif_data_alloc (data, s);
 	if (entry->data) {
@@ -351,7 +376,9 @@ exif_data_load_data_thumbnail (ExifData *data, const unsigned char *d,
 		exif_log (data->priv->log, EXIF_LOG_CODE_DEBUG, "ExifData", "Bogus thumbnail size (%u), max would be %u.", s, ds-o);
 		return;
 	}
-	if (data->data) 
+	if (!exif_data_load_charge (data, s))
+		return;
+	if (data->data)
 		exif_mem_free (data->priv->mem, data->data);
 	if (!(data->data = exif_data_alloc (data, s))) {
 		EXIF_LOG_NO_MEMORY (data->priv->log, "ExifData", s);
@@ -551,13 +578,7 @@ exif_data_load_data_content (ExifData *data, ExifIfd ifd,
 				if (data->priv->options & EXIF_DATA_OPTION_IGNORE_UNKNOWN_TAGS)
 					break;
 			}
-			/* One tag can only be added once to an IFD. Check
-			 * before loading the value: loading has side
-			 * effects (a MakerNote entry records its offset
-			 * for later interpretation), so a duplicate that
-			 * is rejected only afterwards would still move
-			 * that state, and its value would be copied for
-			 * nothing. */
+						/* Check duplicates before loading, as loading has side effects. */
 			if (exif_content_get_entry (data->ifd[ifd], tag)) {
 				exif_log (data->priv->log, EXIF_LOG_CODE_DEBUG,
 					  "ExifData",
@@ -1014,6 +1035,10 @@ exif_data_load_data (ExifData *data, const unsigned char *d_orig,
 	fullds = ds;
 	if (ds > 0xfffe)
 		ds = 0xfffe;
+
+		/* Bound total retained copies to twice the segment size. */
+	data->priv->load_copy_budget = 2 * ds;
+	data->priv->load_copied = 0;
 
 	/* Byte order (offset 6, length 2) */
 	if (!memcmp (d + 6, "II", 2))
