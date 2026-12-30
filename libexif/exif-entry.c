@@ -90,6 +90,11 @@ exif_entry_alloc (ExifEntry *e, unsigned int i)
 	return NULL;
 }
 
+/*! Resize the data of an entry to \c i bytes.
+ *
+ * \c d_orig is released on every path that returns NULL, so a caller may
+ * assign the result straight to the pointer it passed in.
+ */
 static void *
 exif_entry_realloc (ExifEntry *e, void *d_orig, unsigned int i)
 {
@@ -106,6 +111,7 @@ exif_entry_realloc (ExifEntry *e, void *d_orig, unsigned int i)
 	if (e->parent && e->parent->parent)
 		l = exif_data_get_log (e->parent->parent);
 	EXIF_LOG_NO_MEMORY (l, "ExifEntry", i);
+	exif_mem_free (e->priv->mem, d_orig);
 	return NULL;
 }
 
