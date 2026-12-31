@@ -278,6 +278,13 @@ exif_data_save_data_entry (ExifData *data, ExifEntry *e,
 				 * but we need to make sure it is a 1 byte
 				 * entity due to the multiplication below. */
 				e->format = EXIF_FORMAT_UNDEFINED;
+				/* The format field was already written
+				 * above with the old format; rewrite it,
+				 * or the saved entry pairs the old format
+				 * with a byte count and fails to reload. */
+				exif_set_short (*d + 6 + offset + 2,
+						data->priv->order,
+						(ExifShort) e->format);
 			}
 		}
 	}
