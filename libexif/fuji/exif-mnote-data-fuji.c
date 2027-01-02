@@ -105,6 +105,7 @@ exif_mnote_data_fuji_save (ExifMnoteData *ne, unsigned char **buf,
 	 * Header: "FUJIFILM" and 4 bytes offset to the first entry.
 	 * As the first entry will start right thereafter, the offset is 12.
 	 */
+	memset (*buf, 0, *buf_size);
 	memcpy (*buf, "FUJIFILM", 8);
 	exif_set_long (*buf + 8, n->order, 12);
 
@@ -123,7 +124,11 @@ exif_mnote_data_fuji_save (ExifMnoteData *ne, unsigned char **buf,
 		if (s > 65536) {
 			/* Corrupt data: EXIF data size is limited to the
 			 * maximum size of a JPEG segment (64 kb).
+			 * The data is not saved, so do not claim it:
+			 * store a zero component count (the value field
+			 * is already zeroed above).
 			 */
+			exif_set_long (*buf + o - 4, n->order, 0);
 			continue;
 		}
 		if (s > 4) {
