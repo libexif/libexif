@@ -35,7 +35,7 @@ endif
 
 TESTS = test-mem test-value test-integers test-parse test-parse-from-data test-tagtable test-sorted \
 	test-fuzzer test-null test-gps test-mnote-save test-mnote-empty test-save-entry test-copyright \
-	test-entry-nomem \
+	test-entry-nomem test-loader-app1 \
 	parse-regression.sh swap-byte-order.sh \
 	extract-parse.sh check-mnote.sh
 
@@ -43,7 +43,7 @@ TESTS += check-failmalloc.sh
 
 check_PROGRAMS = test-mem test-mnote test-value test-integers test-parse test-parse-from-data \
 	test-tagtable test-sorted test-fuzzer test-extract test-null test-gps test-mnote-save \
-	test-mnote-empty test-save-entry test-copyright test-entry-nomem
+	test-mnote-empty test-save-entry test-copyright test-entry-nomem test-loader-app1
 
 LDADD = $(top_builddir)/libexif/libexif.la $(LTLIBINTL)
 

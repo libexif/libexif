@@ -70,6 +70,7 @@ typedef enum {
 	EL_READ_SIZE_BYTE_08,
 	EL_READ_SIZE_BYTE_00,
 	EL_SKIP_BYTES,
+	EL_CHECK_APP1_HEADER,
 	EL_EXIF_FOUND
 } ExifLoaderState;
 
@@ -77,6 +78,7 @@ typedef enum {
 	EL_DATA_FORMAT_UNKNOWN,
 	EL_DATA_FORMAT_EXIF,
 	EL_DATA_FORMAT_JPEG,
+	EL_DATA_FORMAT_APP1,
 	EL_DATA_FORMAT_FUJI_RAW
 } ExifLoaderDataFormat;
 
@@ -90,6 +92,10 @@ struct _ExifLoader {
 
 	/*! Number of bytes in the small buffer \c b */
 	unsigned char b_len;
+
+	/*! APP1 payload header being checked against the EXIF magic */
+	unsigned char app1_header[6];
+	unsigned char app1_header_len;
 
 	unsigned int size;
 	unsigned char *buf;
@@ -250,6 +256,28 @@ begin:
 					sizeof (eld->b) - i)) 
 				return 0;
 			return exif_loader_copy (eld, buf, len);
+		case EL_CHECK_APP1_HEADER:
+			eld->app1_header[eld->app1_header_len++] = eld->b[i];
+			if (eld->app1_header_len < sizeof (ExifHeader))
+				break;
+			if (!memcmp (eld->app1_header, ExifHeader,
+				     sizeof (ExifHeader))) {
+				eld->data_format = EL_DATA_FORMAT_EXIF;
+				eld->state = EL_EXIF_FOUND;
+				/* The header counts towards eld->size,
+				 * exactly as when it was copied from
+				 * the small buffer. */
+				if (!exif_loader_copy (eld, eld->app1_header,
+						       sizeof (ExifHeader)))
+					return 0;
+			} else {
+				/* A non-EXIF APP1 segment (e.g. XMP):
+				 * skip the rest of its payload. */
+				eld->data_format = EL_DATA_FORMAT_JPEG;
+				eld->state = EL_SKIP_BYTES;
+				eld->size -= 2 + sizeof (ExifHeader);
+			}
+			break;
 		case EL_SKIP_BYTES:
 			switch (eld->size) {
                             case 0:
@@ -281,6 +309,20 @@ begin:
 		case EL_READ_SIZE_BYTE_00:
 			eld->size |= eld->b[i] << 0;
 			switch (eld->data_format) {
+			case EL_DATA_FORMAT_APP1:
+				/* The segment length includes its own two
+				 * bytes. Only a payload of at least the
+				 * six-byte EXIF header can be EXIF data;
+				 * anything shorter is skipped whole. */
+				if (eld->size < 2 + sizeof (ExifHeader)) {
+					eld->data_format = EL_DATA_FORMAT_JPEG;
+					eld->state = EL_SKIP_BYTES;
+					eld->size = (eld->size < 2) ? 0 : eld->size - 2;
+				} else {
+					eld->app1_header_len = 0;
+					eld->state = EL_CHECK_APP1_HEADER;
+				}
+				break;
 			case EL_DATA_FORMAT_JPEG:
 				eld->state = EL_SKIP_BYTES;
 				if (eld->size < 2) {
@@ -309,11 +351,14 @@ begin:
 		default:
 			switch (eld->b[i]) {
 			case JPEG_MARKER_APP1:
-			  if (!memcmp (eld->b + i + 3, ExifHeader, MIN((ptrdiff_t)(sizeof(ExifHeader)), MAX(0, ((ptrdiff_t)(sizeof(eld->b))) - ((ptrdiff_t)i) - 3)))) {
-					eld->data_format = EL_DATA_FORMAT_EXIF;
-				} else {
-					eld->data_format = EL_DATA_FORMAT_JPEG; /* Probably JFIF - keep searching for APP1 EXIF*/
-				}
+				/* Do not peek at the payload header here:
+				 * it may extend past the end of the small
+				 * buffer, and a truncated comparison
+				 * would classify every APP1 segment
+				 * (e.g. XMP) as EXIF. The header is
+				 * checked byte by byte once the segment
+				 * size is known (EL_CHECK_APP1_HEADER). */
+				eld->data_format = EL_DATA_FORMAT_APP1;
 				eld->size = 0;
 				eld->state = EL_READ_SIZE_BYTE_08;
 				break;
